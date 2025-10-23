@@ -1,0 +1,30 @@
+version: '3'
+
+services:
+  data:
+    image: mariadb:latest
+    environment:
+      - MARIADB_RANDOM_ROOT_PASSWORD=yes
+    volumes:
+      - ./create.sql:/docker-entrypoint-initdb.d/create.sql
+
+  script:
+    image: php-mysqli
+    volumes:
+      - ./app:/app
+    depends_on:
+      - data
+
+  http:
+    image: nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./config/:/etc/nginx/conf.d
+      - ./app:/app
+    depends_on:
+      - script
+
+networks:
+  default:
+    name: reseau3
